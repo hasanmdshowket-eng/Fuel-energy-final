@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel Energy Futures Assessment | Grade 9</title>
+    <style>
+        /* --- ACADEMIC & VISUAL THEME --- */
+        :root {
+            --primary: #003366; /* Deep Energy Blue */
+            --secondary: #2E8B57; /* Renewable Green */
+            --accent: #FF8C00; /* Energy Orange */
+            --paper: #f9f9f9;
+            --text: #1a1a1a;
+            --border: #ccc;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #eef2f5;
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LAYOUT --- */
+        header {
+            background: linear-gradient(90deg, var(--primary), #004d99);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            height: 60px;
+        }
+
+        h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+        .sub-header { font-size: 0.9rem; opacity: 0.9; font-style: italic; }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        /* --- LEFT PANEL: QUESTION --- */
+        .question-panel {
+            flex: 3;
+            background: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            border-right: 5px solid var(--accent);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .timer-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .timer-warning { color: #d32f2f; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.5; } }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            flex-grow: 1;
+        }
+
+        .q-tag {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .q-text { font-size: 1.5rem; line-height: 1.5; margin-bottom: 25px; }
+        .thai-translation { color: #666; font-size: 1.1rem; font-style: italic; display: block; margin-top: 5px;}
+
+        /* Options */
+        .options-list { display: grid; gap: 12px; }
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+        }
+        .option-item:hover { border-color: var(--secondary); background: #f0f8f0; }
+        .option-item input { margin-right: 15px; transform: scale(1.3); }
+
+        /* Input for Data Response */
+        .data-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3rem;
+            border: 2px solid var(--primary);
+            border-radius: 5px;
+            font-family: 'Times New Roman', serif;
+            margin-top: 10px;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: auto;
+            align-self: flex-end;
+            font-family: 'Times New Roman', serif;
+        }
+        .btn-next:hover { background: #002244; }
+
+        /* --- RIGHT PANEL: REFERENCE DATA --- */
+        .reference-panel {
+            flex: 2;
+            background: #f4f6f9;
+            padding: 25px;
+            overflow-y: auto;
+            border-left: 1px solid #ccc;
+        }
+
+        .ref-header {
+            border-bottom: 3px double var(--primary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .data-table th { background: var(--primary); color: white; padding: 8px; text-align: left; }
+        .data-table td { border: 1px solid #ddd; padding: 8px; }
+        .data-table tr:nth-child(even) { background: #f9f9f9; }
+
+        .stat-box {
+            background: white;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .stat-box h4 { margin: 0 0 5px 0; color: var(--secondary); }
+        .stat-box p { margin: 0; font-size: 1rem; }
+
+        /* --- WELCOME & RESULT SCREENS --- */
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.98);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .start-card {
+            background: white;
+            padding: 40px;
+            border: 3px double var(--primary);
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .input-group { margin: 15px 0; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .input-group input { width: 95%; padding: 10px; font-size: 1.1rem; border: 1px solid #ccc; font-family: 'Times New Roman', serif; }
+
+        /* RESULT STYLES */
+        .score-circle {
+            width: 150px; height: 150px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 3rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .score-label { font-size: 1rem; font-weight: normal; opacity: 0.8; }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .feedback-box h3 { border-bottom: 2px solid #ccc; padding-bottom: 5px; }
+        .good { color: var(--secondary); }
+        .improve { color: #d32f2f; }
+        
+        .download-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        /* HIDE SCROLLBARS */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #999; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: WELCOME -->
+    <div id="welcome-screen" class="overlay-screen">
+        <div class="start-card">
+            <h1>Fuel Energy Futures Assessment</h1>
+            <h3 class="sub-header">Grade 9 Thai Bilingual Programme</h3>
+            <p>Time Allowed: <strong>30 Minutes</strong></p>
+            <p>Total Marks: <strong>45</strong></p>
+            
+            <div class="input-group">
+                <label>Student Name (ชื่อนักเรียน)</label>
+                <input type="text" id="studentName" placeholder="Full Name">
+            </div>
+            <div class="input-group">
+                <label>Student Number (เลขที่)</label>
+                <input type="text" id="studentNumber" placeholder="ID Number">
+            </div>
+            
+            <button class="btn-next" onclick="startExam()">Start Examination</button>
+        </div>
+    </div>
+
+    <!-- MAIN UI -->
+    <header>
+        <div>
+            <h1>Fuel Energy Futures</h1>
+            <span class="sub-header">Post-Teaching Reflection</span>
+        </div>
+        <div id="student-display" style="font-weight:bold;"></div>
+    </header>
+
+    <div class="main-container">
+        <!-- LEFT: QUESTION AREA -->
+        <div class="question-panel" id="quiz-panel">
+            <div class="timer-bar">
+                <span id="global-timer">Time Remaining: 30:00</span>
+                <span id="q-timer" style="color:var(--primary);">Question Time: 00:35</span>
+            </div>
+
+            <div id="question-container" class="question-card">
+                <!-- Content injected via JS -->
+            </div>
+
+            <button class="btn-next" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+
+        <!-- RIGHT: REFERENCE DASHBOARD -->
+        <div class="reference-panel">
+            <h2 class="ref-header">Reference Data (ข้อมูลอ้างอิง)</h2>
+            
+            <div class="stat-box">
+                <h4>Primary Energy Consumption (2024 est.)</h4>
+                <table class="data-table">
+                    <tr><th>Country</th><th>Cons. (Exajoules)</th><th>Elec. (kWh/capita)</th></tr>
+                    <tr><td>China</td><td>176.35</td><td>-</td></tr>
+                    <tr><td>United States</td><td>94.2</td><td>-</td></tr>
+                    <tr><td>Norway</td><td>-</td><td>27,996</td></tr>
+                    <tr><td>Qatar</td><td>-</td><td>19,236</td></tr>
+                    <tr><td>Kuwait</td><td>-</td><td>17,765</td></tr>
+                    <tr><td>Thailand</td><td>-</td><td>~2,500-3,000</td></tr>
+                </table>
+            </div>
+
+            <div class="stat-box">
+                <h4>Global & Regional Stats</h4>
+                <p><strong>Global Fossil Share (2024):</strong> 87%</p>
+                <p><strong>Global Oil Share:</strong> 33.6%</p>
+                <p><strong>New Renewable Cost:</strong> 91% cheaper than new fossil plants.</p>
+                <p><strong>Renewable Capacity Growth (2030):</strong> 2.7 times.</p>
+                <p><strong>ASEAN Demand Growth:</strong> 4% annually.</p>
+            </div>
+
+            <div class="stat-box">
+                <h4>Thailand Energy Mix</h4>
+                <table class="data-table">
+                    <tr><th>Source</th><th>Share of Supply</th></tr>
+                    <tr><td>Oil</td><td>41-42%</td></tr>
+                    <tr><td>Natural Gas</td><td>27%</td></tr>
+                    <tr><td>Coal</td><td>11-13%</td></tr>
+                    <tr><td><strong>Total Fossil</strong></td><td><strong>~82%</strong></td></tr>
+                </table>
+                <p style="font-size:0.9rem; margin-top:5px;"><em>Power Generation Fossil Share (Jan 2025): 67%</em></p>
+            </div>
+
+            <div class="stat-box">
+                <h4>Key Targets & Policy</h4>
+                <ul style="padding-left:20px; font-size:0.95rem; margin:0;">
+                    <li><strong>ASEAN RE Target (2025):</strong> 23% (Actual 2023: 13%)</li>
+                    <li><strong>Thailand AEDP (2037):</strong> 30% Renewable/Alternative</li>
+                    <li><strong>Saudi Arabia (Vision 2030):</strong> 50% RE in Power</li>
+                    <li><strong>Saudi Decarbonization:</strong> Power sector by 2035</li>
+                    <li><strong>UAE Net Zero:</strong> 2050</li>
+                </ul>
+            </div>
+
+            <div class="stat-box">
+                <h4>Environmental Impact</h4>
+                <table class="data-table">
+                    <tr><th>Source</th><th>Major Issue</th></tr>
+                    <tr><td>Biofuels</td><td>Deforestation/Biodiversity</td></tr>
+                    <tr><td>Large-Scale RE</td><td>End-of-life disposal (panels/batteries)</td></tr>
+                    <tr><td>Fossil Fuels</td><td>CO2 Emissions (Combustion)</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: RESULTS -->
+    <div id="result-screen" class="overlay-screen" style="display:none;">
+        <div class="start-card" style="max-width:800px; overflow-y:auto; max-height:90vh;">
+            <h1>Assessment Complete</h1>
+            <div class="score-circle">
+                <span id="final-score">0</span>
+                <span class="score-label">out of 45</span>
+            </div>
+            
+            <div class="analysis-grid">
+                <div class="feedback-box">
+                    <h3>Strengths (จุดแข็ง)</h3>
+                    <ul id="strength-list" class="good"></ul>
+                </div>
+                <div class="feedback-box">
+                    <h3>Areas for Improvement (สิ่งที่ต้องพัฒนา)</h3>
+                    <ul id="weakness-list" class="improve"></ul>
+                </div>
+            </div>
+
+            <div style="margin-top:20px; text-align:left; max-height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px;">
+                <h4>Detailed Grading Key:</h4>
+                <table class="data-table" id="grading-table">
+                    <!-- Injected -->
+                </table>
+            </div>
+
+            <a id="download-link" class="download-btn" onclick="downloadReport()">Download Grading Report (.doc)</a>
+        </div>
+    </div>
+
+<script>
+    // --- DATABASE ---
+    const questions = [
+        // SECTION 1: MCQs (35 seconds)
+        {id:1, type:'mcq', time:35, cat:'Thailand Context', text:"Thailand is classified as a 'Net Importer' (ประเทศผู้นำเข้าสุทธิ) of energy. What does this primarily imply for its energy security?", options:["Thailand produces more energy than it consumes.","Thailand relies heavily on external sources, making it vulnerable to price changes.","Thailand exports most of its oil to neighboring countries.","Thailand has achieved 100% energy independence."], correct:1},
+        {id:2, type:'mcq', time:35, cat:'Thailand Context', text:"According to recent data, approximately what percentage of Thailand's total energy supply comes from fossil fuels?", options:["50%","67%","82%","91%"], correct:2},
+        {id:3, type:'mcq', time:35, cat:'Thailand Context', text:"If Thailand's oil consumption is 41-42% and natural gas is 27%, what is the combined share of these two sources?", options:["58-59%","68-69%","78-79%","82-83%"], correct:1},
+        {id:4, type:'mcq', time:35, cat:'Targets & Policy', text:"What is the specific target of Thailand's Alternative Energy Development Plan (AEDP) by the year 2037?", options:["50% renewable electricity.","30% renewable and alternative energy in final consumption.","Net Zero emissions.","100% coal phase-out."], correct:1},
+        {id:5, type:'mcq', time:35, cat:'Global/Regional', text:"Which region is projected to see its energy demand surge, potentially surpassing the European Union by 2035?", options:["North America","Southeast Asia (ASEAN)","The Middle East","South America"], correct:1},
+        {id:6, type:'mcq', time:35, cat:'Global/Regional', text:"ASEAN electricity demand is growing at 4% annually. What is a primary driver of this growth?", options:["Decreasing population.","Rapid urbanization and appliances (AC).","Decline in industry.","Reduced trade."], correct:1},
+        {id:7, type:'mcq', time:35, cat:'Targets & Policy', text:"In 2023, what was the actual share of renewable energy in the ASEAN regional electricity mix?", options:["23%","17.9%","13%","50%"], correct:2},
+        {id:8, type:'mcq', time:35, cat:'Fuel-Rich Nations', text:"Why are fuel-rich nations like Saudi Arabia and the UAE pursuing a 'Strategic Pivot' (การเปลี่ยนกลยุทธ์)?", options:["They ran out of oil.","To reduce reliance on hydrocarbon revenues and build a post-oil economy.","International laws force them.","To import energy from Thailand."], correct:1},
+        {id:9, type:'mcq', time:35, cat:'Fuel-Rich Nations', text:"Saudi Arabia's Vision 2030 aims for what percentage of electricity to be generated from renewable sources by 2030?", options:["23%","30%","50%","87%"], correct:2},
+        {id:10, type:'mcq', time:35, cat:'Targets & Policy', text:"What is the UAE's target year for achieving Net Zero emissions?", options:["2030","2035","2050","2060"], correct:2},
+        {id:11, type:'mcq', time:35, cat:'Fuel-Rich Nations', text:"What is the 'Win-Win' scenario for fuel-rich nations investing in domestic clean energy?", options:["Stop using oil completely.","Conserve fossil fuels for export, maximizing revenue.","Sell solar panels to Thailand.","Reduce population growth."], correct:1},
+        {id:12, type:'mcq', time:35, cat:'Global/Regional', text:"Globally, what percentage of the total energy supply was provided by fossil fuels in 2024?", options:["38%","67%","87%","91%"], correct:2},
+        {id:13, type:'mcq', time:35, cat:'Economics', text:"In 2024, 91% of newly commissioned utility-scale renewable energy projects were:", options:["More expensive than fossil plants.","Cheaper than the cheapest new fossil fuel plants.","Unable to connect to the grid.","Powered by nuclear energy."], correct:1},
+        {id:14, type:'mcq', time:35, cat:'Global/Regional', text:"Which country consumed 176.35 exajoules of primary energy in 2024?", options:["United States","Thailand","China","Saudi Arabia"], correct:2},
+        {id:15, type:'mcq', time:35, cat:'Global/Regional', text:"What is the 'ASEAN Energy Paradox' (ปริศนาทางพลังงานอาเซียน)?", options:["Too much renewable energy.","Rapid economic growth driving demand vs. environmental sustainability.","Identical energy mixes.","Inability to import oil."], correct:1},
+        {id:16, type:'mcq', time:35, cat:'Global/Regional', text:"If ASEAN total energy consumption triples by 2050, what is the likely impact on infrastructure?", options:["No impact.","Immense pressure on national energy systems.","Prices drop to zero.","Fossil fuels not needed."], correct:1},
+        {id:17, type:'mcq', time:35, cat:'Global/Regional', text:"What is the ASEAN Plan of Action for Energy Cooperation (APAEC)?", options:["Plan to stop trade.","Framework guiding regional energy policy.","Tax on oil.","Military alliance."], correct:1},
+        {id:18, type:'mcq', time:35, cat:'Security', text:"For Thailand, what is a primary threat to energy security related to geography?", options:["Lack of sunlight.","Reliance on supply passing through chokepoints (Strait of Malacca).","Too many coal mines.","Excessive wind."], correct:1},
+        {id:19, type:'mcq', time:35, cat:'Security', text:"For fuel-rich nations, what is a modern risk to energy security?", options:["Running out of sunlight.","Cyberattacks on infrastructure.","Low demand.","Lack of technology."], correct:1},
+        {id:20, type:'mcq', time:35, cat:'Environment', text:"Why might biofuels (like palm oil) present an environmental trade-off?", options:["They produce no energy.","Large-scale production can lead to deforestation/biodiversity loss.","Expensive globally.","Cannot be used in transport."], correct:1},
+        {id:21, type:'mcq', time:35, cat:'Environment', text:"What is the primary source of CO2 emissions in the energy sector globally?", options:["Hydropower.","Combustion of fossil fuels.","Solar manufacturing.","Wind installation."], correct:1},
+        {id:22, type:'mcq', time:35, cat:'Thailand Context', text:"Which strategy best fits Thailand's position as a Net Importer?", options:["Focus solely on exporting.","Diversify energy mix and enhance domestic renewables.","Stop industrial growth.","Rely 100% on coal."], correct:1},
+        {id:23, type:'mcq', time:35, cat:'Fuel-Rich Nations', text:"Which strategy best fits Saudi Arabia's position as a Fuel-Rich Nation?", options:["Import energy from ASEAN.","Use oil proceeds to fund diversification/renewables.","Stop oil production immediately.","Ignore climate goals."], correct:1},
+        {id:24, type:'mcq', time:35, cat:'Environment', text:"What does 'Just Transition' (การเปลี่ยนผ่านที่เป็นธรรม) emphasize?", options:["Transition regardless of cost.","Managing social/economic impacts on workers/communities.","Only rich countries transition.","Banning fossil fuels by 2025."], correct:1},
+        {id:25, type:'mcq', time:35, cat:'Economics', text:"Which data point indicates high per capita consumption linked to energy wealth?", options:["Thailand's 82% fossil mix.","Qatar's 19,236 kWh/capita electricity consumption.","ASEAN's 4% growth.","Global 87% fossil share."], correct:1},
+
+        // SECTION 2: Data Response (45 seconds)
+        {id:26, type:'data', time:45, cat:'Global/Regional', text:"According to the reference table, what is the electricity consumption per capita (kWh) for Norway?", correct:["27,996","27996"]},
+        {id:27, type:'data', time:45, cat:'Global/Regional', text:"According to the reference table, what is the electricity consumption per capita (kWh) for Kuwait?", correct:["17,765","17765"]},
+        {id:28, type:'data', time:45, cat:'Targets & Policy', text:"What is the specific percentage target for renewable energy in ASEAN's primary energy mix by 2025?", correct:["23","23%"]},
+        {id:29, type:'data', time:45, cat:'Thailand Context', text:"In Thailand's energy mix, coal contributes approximately what percentage range to the total energy supply?", correct:["11-13","11-13%","11 to 13"]},
+        {id:30, type:'data', time:45, cat:'Global/Regional', text:"What percentage of global energy supply growth in 2025 was accounted for by renewables?", correct:["38","38%"]},
+        {id:31, type:'data', time:45, cat:'Fuel-Rich Nations', text:"By what year does Saudi Arabia aim to completely decarbonize its power sector?", correct:["2035"]},
+        {id:32, type:'data', time:45, cat:'Global/Regional', text:"What is the projected annual growth rate of electricity demand in ASEAN?", correct:["4","4%"]},
+        {id:33, type:'data', time:45, cat:'Targets & Policy', text:"In 2023, the share of renewable energy in the ASEAN regional electricity mix was only around what percentage?", correct:["13","13%"]},
+        {id:34, type:'data', time:45, cat:'Thailand Context', text:"What percentage of Thailand's power generation came from fossil fuels as of January 2025?", correct:["67","67%"]},
+        {id:35, type:'data', time:45, cat:'Global/Regional', text:"Global renewable capacity is expected to grow by how many times by 2030?", correct:["2.7","2.7 times"]},
+        {id:36, type:'data', time:45, cat:'Global/Regional', text:"Name the regional initiative to enhance energy security by sharing surplus power across ASEAN.", correct:["asean power grid", "asean grid"]},
+        {id:37, type:'data', time:45, cat:'Thailand Context', text:"Which specific fuel source accounts for approximately 27% of Thailand's total energy supply?", correct:["natural gas", "gas"]},
+        {id:38, type:'data', time:45, cat:'Thailand Context', text:"What is the target year for Thailand's 30% renewable and alternative energy goal?", correct:["2037"]},
+        {id:39, type:'data', time:45, cat:'Global/Regional', text:"According to the data, what percentage of the world's total energy was supplied by oil specifically in 2024?", correct:["33.6","33.6%"]},
+        {id:40, type:'data', time:45, cat:'Security', text:"What term describes narrow channels along critically important global sea routes (e.g., Strait of Malacca)?", correct:["chokepoints", "choke points"]},
+        {id:41, type:'data', time:45, cat:'Global/Regional', text:"How many exajoules of primary energy did China consume in 2024?", correct:["176.35"]},
+        {id:42, type:'data', time:45, cat:'Fuel-Rich Nations', text:"What is the name of Saudi Arabia's blueprint for reducing dependence on oil?", correct:["vision 2030", "saudi vision 2030"]},
+        {id:43, type:'data', time:45, cat:'Environment', text:"In the impact table, which energy source is associated with 'End-of-life disposal of panels'?", correct:["large-scale renewables", "renewables", "large scale renewables"]},
+        {id:44, type:'data', time:45, cat:'Economics', text:"What percentage of new renewable projects in 2024 delivered electricity at a lower cost than fossil plants?", correct:["91","91%"]},
+        {id:45, type:'data', time:45, cat:'Fuel-Rich Nations', text:"What is the specific target year for the UAE to achieve Net Zero emissions?", correct:["2050"]}
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let state = {
+        currentIndex: 0,
+        totalTime: 30 * 60,
+        questionTime: 0,
+        studentName: "",
+        studentNumber: "",
+        answers: [],
+        timerInterval: null
+    };
+
+    // --- LOGIC ---
+    function startExam() {
+        const name = document.getElementById('studentName').value;
+        const num = document.getElementById('studentNumber').value;
+        if (!name || !num) { alert("Please enter Name and Number."); return; }
+        
+        state.studentName = name;
+        state.studentNumber = num;
+        document.getElementById('student-display').innerText = `${name} (${num})`;
+        document.getElementById('welcome-screen').style.display = 'none';
+        
+        state.timerInterval = setInterval(gameLoop, 1000);
+        loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+        if (index >= questions.length) { finishExam(); return; }
+        state.currentIndex = index;
+        state.questionTime = questions[index].time;
+        
+        const q = questions[index];
+        const container = document.getElementById('question-container');
+        
+        // Timer visual reset
+        const timerEl = document.getElementById('q-timer');
+        timerEl.classList.remove('timer-warning');
+        timerEl.style.color = "var(--primary)";
+
+        // Build HTML
+        let html = `
+            <span class="q-tag">Q${index+1} | ${q.cat}</span>
+            <div class="q-text">
+                ${q.text}
+                ${q.type === 'data' ? '<br><span class="thai-translation">(Answer using the Reference Data on the right)</span>' : ''}
+            </div>
+        `;
+
+        if (q.type === 'mcq') {
+            html += `<div class="options-list">`;
+            q.options.forEach((opt, i) => {
+                html += `
+                    <label class="option-item">
+                        <input type="radio" name="ans" value="${i}">
+                        ${opt}
+                    </label>
+                `;
+            });
+            html += `</div>`;
+        } else {
+            html += `
+                <input type="text" id="data-input" class="data-input" placeholder="Type specific number or word..." autocomplete="off">
+            `;
+        }
+
+        container.innerHTML = html;
+        updateTimers();
+    }
+
+    function gameLoop() {
+        state.totalTime--;
+        state.questionTime--;
+
+        if (state.totalTime <= 0) { finishExam(); return; }
+        
+        if (state.questionTime <= 0) {
+            saveAnswer();
+            loadQuestion(state.currentIndex + 1);
+        } else {
+            updateTimers();
+        }
+    }
+
+    function updateTimers() {
+        // Global
+        const gm = Math.floor(state.totalTime / 60);
+        const gs = state.totalTime % 60;
+        document.getElementById('global-timer').innerText = `Total Time: ${gm}:${gs<10?'0'+gs:gs}`;
+
+        // Question
+        const qm = Math.floor(state.questionTime / 60);
+        const qs = state.questionTime % 60;
+        const qEl = document.getElementById('q-timer');
+        qEl.innerText = `Question Time: ${qm}:${qs<10?'0'+qs:qs}`;
+        
+        if (state.questionTime <= 10) {
+            qEl.classList.add('timer-warning');
+            qEl.style.color = "#d32f2f";
+        }
+    }
+
+    function saveAnswer() {
+        const q = questions[state.currentIndex];
+        let val = null;
+
+        if (q.type === 'mcq') {
+            const el = document.querySelector('input[name="ans"]:checked');
+            if (el) val = parseInt(el.value);
+        } else {
+            const el = document.getElementById('data-input');
+            if (el) val = el.value.trim();
+        }
+        
+        state.answers[state.currentIndex] = val;
+    }
+
+    function nextQuestion() {
+        saveAnswer();
+        loadQuestion(state.currentIndex + 1);
+    }
+
+    function finishExam() {
+        clearInterval(state.timerInterval);
+        document.getElementById('quiz-panel').style.opacity = '0.3';
+        document.getElementById('result-screen').style.display = 'flex';
+        calculateResults();
+    }
+
+    // --- GRADING & REPORTING ---
+    function calculateResults() {
+        let score = 0;
+        let categories = {}; // { "Category": {total:0, correct:0} }
+        let gradeHtml = `<tr><th>Q</th><th>Correct Answer</th><th>Your Answer</th><th>Result</th></tr>`;
+
+        questions.forEach((q, idx) => {
+            // Init Category
+            if (!categories[q.cat]) categories[q.cat] = {total:0, correct:0};
+            categories[q.cat].total++;
+
+            let isCorrect = false;
+            let userAns = state.answers[idx];
+            let displayCorrect = "";
+            let displayUser = userAns === null || userAns === undefined ? "(No Answer)" : userAns;
+
+            if (q.type === 'mcq') {
+                isCorrect = (userAns === q.correct);
+                displayCorrect = q.options[q.correct];
+                if (typeof userAns === 'number') displayUser = q.options[userAns];
+            } else {
+                // Fuzzy Match
+                displayCorrect = q.correct[0];
+                if (userAns) {
+                    const cleanUser = userAns.toLowerCase().replace(/\s+/g,' ');
+                    isCorrect = q.correct.some(ans => cleanUser === ans.toLowerCase());
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+                categories[q.cat].correct++;
+            }
+
+            gradeHtml += `
+                <tr style="background:${isCorrect ? '#e8f5e9' : '#ffebee'}">
+                    <td>${idx+1}</td>
+                    <td>${displayCorrect}</td>
+                    <td>${displayUser}</td>
+                    <td>${isCorrect ? '✅' : '❌'}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('grading-table').innerHTML = gradeHtml;
+
+        // Feedback Logic
+        const strengths = [];
+        const weaknesses = [];
+
+        for (const [cat, data] of Object.entries(categories)) {
+            const pct = (data.correct / data.total) * 100;
+            if (pct >= 75) strengths.push(`${cat} (${Math.round(pct)}%)`);
+            else if (pct < 50) weaknesses.push(`${cat} (${Math.round(pct)}%)`);
+        }
+
+        const sList = document.getElementById('strength-list');
+        const wList = document.getElementById('weakness-list');
+
+        if (strengths.length === 0) sList.innerHTML = "<li>Consistent effort needed across all topics.</li>";
+        else sList.innerHTML = strengths.map(s => `<li>${s}</li>`).join('');
+
+        if (weaknesses.length === 0) wList.innerHTML = "<li>Excellent understanding across the board!</li>";
+        else wList.innerHTML = weaknesses.map(w => `<li>${w}</li>`).join('');
+    }
+
+    function downloadReport() {
+        const content = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Grading Report</title>
+            <style>body{font-family:'Times New Roman',serif;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #000;padding:5px;text-align:left;}</style>
+            </head><body>
+            <h1>Fuel Energy Futures Assessment Report</h1>
+            <h2>Student: ${state.studentName} (${state.studentNumber})</h2>
+            <h3>Score: ${document.getElementById('final-score').innerText} / 45</h3>
+            <hr>
+            <h4>Strengths</h4>
+            <ul>${document.getElementById('strength-list').innerHTML}</ul>
+            <h4>Areas for Improvement</h4>
+            <ul>${document.getElementById('weakness-list').innerHTML}</ul>
+            <br>
+            <h4>Detailed Answer Key</h4>
+            <table>${document.getElementById('grading-table').innerHTML}</table>
+            </body></html>
+        `;
+
+        const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Report_${state.studentName.replace(/\s/g,'_')}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
